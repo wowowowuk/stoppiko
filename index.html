@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stoppiko — Stop motion studio for iPhone and iPad</title>
+<meta name="description" content="Stoppiko is a stop motion studio for iPhone and iPad with onion skin, locked exposure, hands-free capture and video export. Privacy policy and support.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0B0D">
+<link rel="canonical" href="https://wowowowuk.github.io/stoppiko/">
+<style>
+  :root {
+    --bg: #0B0B0D; --surface: #17171A; --raised: #222226;
+    --line: rgba(255,255,255,.08); --text: #fff;
+    --text-2: rgba(255,255,255,.66); --text-3: rgba(255,255,255,.42);
+    --accent: #FF7A3D; --accent-soft: rgba(255,122,61,.16); --onion: #6BC7FF;
+    --radius: 18px;
+    --font: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --body: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+
+  /* Nav */
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(11,11,13,.82); backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font: 800 20px var(--font); }
+  .brand:hover { text-decoration: none; }
+  .mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); position: relative; flex: none; }
+  .mark::before, .mark::after { content: ""; position: absolute; border-radius: 4px; }
+  .mark::before { inset: 7px 9px 7px 5px; background: rgba(11,11,13,.35); }
+  .mark::after { inset: 7px 5px 7px 9px; background: var(--bg); }
+  nav ul { display: flex; gap: 22px; list-style: none; margin: 0; padding: 0; font-size: 15px; }
+  nav ul a { color: var(--text-2); }
+  nav ul a:hover { color: var(--text); text-decoration: none; }
+
+  /* Hero */
+  .hero { padding: 88px 0 64px; text-align: center; }
+  .eyebrow { display: inline-block; color: var(--accent); background: var(--accent-soft); font-weight: 600; font-size: 14px; padding: 5px 12px; border-radius: 999px; margin-bottom: 22px; }
+  h1 { font: 800 clamp(40px, 7vw, 68px)/1.05 var(--font); letter-spacing: -.02em; margin: 0 0 18px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { color: var(--text-2); font-size: clamp(18px, 2.4vw, 21px); max-width: 620px; margin: 0 auto; }
+  .frames { display: flex; justify-content: center; gap: 10px; margin: 48px auto 0; }
+  .frames span { width: 64px; height: 48px; border-radius: 10px; background: var(--raised); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .frames span::after { content: ""; position: absolute; top: 15px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); left: calc(8px + var(--i) * 8px); opacity: calc(.35 + var(--i) * .13); }
+  @media (prefers-reduced-motion: no-preference) {
+    .frames span { animation: pop 2.5s steps(1) infinite; animation-delay: calc(var(--i) * .25s); }
+    @keyframes pop { 0%, 60% { border-color: var(--line); } 10% { border-color: var(--accent); } }
+  }
+
+  /* Sections */
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font: 800 32px/1.15 var(--font); margin: 0 0 10px; letter-spacing: -.01em; }
+  h3 { font: 700 19px/1.3 var(--font); margin: 0 0 6px; }
+  .sub { color: var(--text-2); margin: 0 0 30px; max-width: 640px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .card p { margin: 0; color: var(--text-2); font-size: 16px; }
+  .icon { width: 38px; height: 38px; border-radius: 11px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin-bottom: 14px; font-size: 19px; }
+  .icon.blue { background: rgba(107,199,255,.14); color: var(--onion); }
+
+  /* FAQ */
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; }
+  summary { cursor: pointer; list-style: none; padding: 16px 48px 16px 20px; font-weight: 600; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 22px; font-weight: 400; }
+  details[open] summary::after { content: "−"; }
+  details .answer { padding: 0 20px 18px; color: var(--text-2); }
+  details .answer p { margin: 0 0 10px; }
+  details .answer p:last-child { margin: 0; }
+
+  /* Contact */
+  .contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
+  .button { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: #111; font-weight: 700; padding: 13px 22px; border-radius: 999px; }
+  .button:hover { text-decoration: none; filter: brightness(1.08); }
+
+  /* Policy */
+  .policy { max-width: 760px; }
+  .policy h3 { margin-top: 32px; }
+  .policy p, .policy li { color: var(--text-2); }
+  .policy ul { padding-left: 22px; }
+  .policy li { margin-bottom: 8px; }
+  .policy strong { color: var(--text); font-weight: 600; }
+  .summary-box { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 14px; padding: 18px 22px; margin: 22px 0 8px; }
+  .summary-box p { margin: 0; color: var(--text); }
+  .meta { color: var(--text-3); font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--text); font-weight: 600; }
+  td { color: var(--text-2); }
+  .scroll { overflow-x: auto; }
+
+  footer { border-top: 1px solid var(--line); padding: 30px 0 46px; color: var(--text-3); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer a { color: var(--text-2); }
+
+  @media (max-width: 640px) {
+    nav ul { gap: 14px; font-size: 14px; }
+    nav ul li.hide-sm { display: none; }
+    .hero { padding: 60px 0 44px; }
+    .frames span { width: 48px; height: 36px; }
+    .frames span::after { top: 10px; width: 12px; height: 12px; left: calc(6px + var(--i) * 6px); }
+  }
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Stoppiko home"><span class="mark" aria-hidden="true"></span>Stoppiko</a>
+    <ul>
+      <li class="hide-sm"><a href="#features">Features</a></li>
+      <li class="hide-sm"><a href="#pro">Pro</a></li>
+      <li><a href="#help">Help</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Stop motion studio for iPhone and iPad</span>
+      <h1>Make things <em>move</em>,<br>one frame at a time.</h1>
+      <p class="lede">Take a photo, nudge your subject, take another. Stoppiko lines every frame up for you, keeps the picture consistent, and turns your shoot into a film. It works completely offline, and nothing you make leaves your device unless you share it.</p>
+      <div class="frames" aria-hidden="true">
+        <span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Everything a shoot needs</h2>
+      <p class="sub">Built for careful, frame-by-frame work, whether it's clay, toys, paper cut-outs or building bricks. Make it yours with defaults for frame rate, video shape, export format and more.</p>
+      <div class="grid">
+        <div class="card"><div class="icon blue" aria-hidden="true">🧅</div><h3>Onion skin</h3><p>See up to three previous frames over the live camera, so every move is precise. Hold the eye button to compare with the last frame at full strength.</p></div>
+        <div class="card"><div class="icon" aria-hidden="true">🔒</div><h3>No flicker</h3><p>Exposure, focus and white balance lock automatically when you take the first frame, so every frame matches. Unlock or adjust them any time.</p></div>
+        <div class="card"><div class="icon" aria-hidden="true">👏</div><h3>Hands-free capture</h3><p>Clap, or say “Capture”, and Stoppiko takes the shot without you touching the camera. Listening happens entirely on your device.</p></div>
+        <div class="card"><div class="icon blue" aria-hidden="true">🎛</div><h3>Recall your setup</h3><p>Come back days later and recall the exact settings from frame 1. Save favourite lighting setups as presets for other projects.</p></div>
+        <div class="card"><div class="icon" aria-hidden="true">🎞</div><h3>Edit the timeline</h3><p>Reorder, duplicate and hold frames, add title cards, fades and text, crop and colour-adjust. Undo anything.</p></div>
+        <div class="card"><div class="icon blue" aria-hidden="true">📤</div><h3>Export a video</h3><p>Choose 6–30 frames per second and export in H.264 or HEVC, up to 4K with Pro. Save to Photos, Files, or share straight away.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pro">
+    <div class="wrap">
+      <h2>Free to make. Pro to polish.</h2>
+      <p class="sub">Every feature for capturing and editing is free, with no time limit. Pro is a single, one-time purchase. No subscription.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Free</h3>
+          <p>Capture, onion skin, camera locks, hands-free capture, editing and unlimited exports at up to 1080p. Videos include a small “Made with Stoppiko” badge in the corner.</p>
+        </div>
+        <div class="card" style="border-color: var(--accent);">
+          <h3>Pro <span style="color: var(--accent); font-size: 15px;">· one-time purchase</span></h3>
+          <p>Everything in Free, plus exports with no badge and 4K video export. Unlocking Pro removes the badge from future exports of every project, including ones you've already made.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="help">
+    <div class="wrap">
+      <h2>Help</h2>
+      <p class="sub">Answers to common questions. Can't find what you need? <a href="#contact">Get in touch</a>.</p>
+
+      <details>
+        <summary>Why does my animation flicker?</summary>
+        <div class="answer">
+          <p>Flicker usually comes from the camera adjusting brightness, focus or colour between frames. Stoppiko locks all three when you take the first frame of a new project (you can turn this off in <strong>Settings › Capture</strong>). Check the lock badge at the top right of the viewfinder; it shows <strong>AE/AF/AWB</strong> when everything is locked.</p>
+          <p>Changing daylight also causes flicker. For the steadiest results, close the curtains and use a lamp, or the built-in torch under <strong>Camera › Light</strong>.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>How do I unlock or change the camera settings?</summary>
+        <div class="answer">
+          <p>Tap <strong>Unlock</strong> on the message that appears after your first frame, or open <strong>Camera settings</strong> (the aperture button) and turn off AE, AF or AWB individually. You can also set ISO, shutter speed, focus distance and white balance by hand.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>I came back to a project and the frames don't match. What do I do?</summary>
+        <div class="answer">
+          <p>Open <strong>Camera settings › Shoot Settings</strong> and tap <strong>Recall</strong> to restore the settings saved when you took frame 1. Stoppiko also offers this automatically when you reopen a project whose camera settings have changed. Try to match the lighting and camera position as closely as you can, too.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>How does hands-free capture work?</summary>
+        <div class="answer">
+          <p>Tap the clap button in the capture studio and turn on clap detection, voice commands, or both. Both run entirely on your device: nothing is recorded, and no audio is ever sent anywhere.</p>
+          <p>In a noisy room, lower the clap sensitivity or turn on <strong>double clap</strong>. A short countdown timer lets you get your hands out of the shot.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Voice commands say they're unavailable</summary>
+        <div class="answer">
+          <p>Voice commands only run on your device, so they need iOS's on-device speech recognition for your language. Most recent iPhones and iPads already have it. If yours doesn't yet, turn on <strong>Dictation</strong> in <strong>Settings › General › Keyboard</strong> while connected to Wi‑Fi. iOS downloads the speech data in the background; open Hands-Free settings again a little later and voice commands will appear. Clap capture works on every device in the meantime.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Does Stoppiko need an internet connection?</summary>
+        <div class="answer">
+          <p>No. Capturing, hands-free capture, editing, playback and exporting all work offline. You only need a connection to open this website from the app, or to share a video to an online service.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Stoppiko says it needs camera or microphone access</summary>
+        <div class="answer">
+          <p>The camera is needed to take frames. The microphone and speech recognition are only needed for hands-free capture, and are only requested when you turn it on. If you declined earlier, open the <strong>Settings</strong> app, scroll to <strong>Stoppiko</strong>, and turn the permissions back on.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Where are my videos saved?</summary>
+        <div class="answer">
+          <p>After exporting you can save to Photos, save to Files, or share. Every export is also kept in the <strong>Files</strong> app under <strong>On My iPhone</strong> (or <strong>On My iPad</strong>) › <strong>Stoppiko › Exports</strong>, unless you turn off <strong>Keep a copy in Files</strong> in <strong>Settings › Export</strong>.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>What does Stoppiko Pro include, and how do I get it?</summary>
+        <div class="answer">
+          <p>Pro removes the “Made with Stoppiko” badge from your videos and unlocks 4K export. It's a one-time in-app purchase, not a subscription. Open <strong>Settings › Stoppiko Pro</strong>, or tap <strong>Remove</strong> on the export screen.</p>
+          <p>After upgrading, export your video again for a badge-free version. Your projects aren't affected.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>I bought Pro but it isn't showing, or I've got a new device</summary>
+        <div class="answer">
+          <p>Open <strong>Settings › Stoppiko Pro</strong> and tap <strong>Restore Purchase</strong>, signed in with the Apple Account you bought it with. Purchases waiting for approval, such as Ask to Buy, unlock automatically once approved.</p>
+          <p>For refunds, use Apple's <a href="https://reportaproblem.apple.com" rel="noopener">Report a Problem</a> page, as all payments are handled by Apple.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>How do I free up storage space?</summary>
+        <div class="answer">
+          <p>Open <strong>Settings</strong> (the gear on the project library) and look under <strong>Storage</strong> to see how much space projects and exported videos use. <strong>Delete Exported Videos</strong> clears the copies kept in Files without touching your projects. To free space used by a project, delete it from the project library.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Can I change the default frame rate, video shape or export format?</summary>
+        <div class="answer">
+          <p>Yes. <strong>Settings › New Projects</strong> and <strong>Settings › Export</strong> set the starting values for new projects. You can still change any project's frame rate and export settings at any time.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Are my projects backed up?</summary>
+        <div class="answer">
+          <p>Projects are stored on your device and are included in your normal iCloud or computer backup, if you have backups turned on. Stoppiko doesn't upload them anywhere itself. Deleting the app deletes its projects, so export anything you want to keep first.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>What frame rate should I use?</summary>
+        <div class="answer">
+          <p>12 frames per second is the classic stop motion look and a good place to start: 120 frames make 10 seconds of film. Lower rates look choppier and take fewer photos; higher rates look smoother but need many more frames. You can change the frame rate at any time without reshooting.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap policy">
+      <h2>Privacy Policy</h2>
+      <p class="meta">Effective 23 November 2026</p>
+
+      <div class="summary-box">
+        <p><strong>In short:</strong> We don't collect or share any of your personal data. Your photos, projects and anything Stoppiko hears stay on your device. The app works offline and has no accounts, adverts, analytics or tracking. Purchases are handled entirely by Apple.</p>
+      </div>
+
+      <p>This policy explains how the Stoppiko app for iPhone and iPad (“Stoppiko”, “the app”) handles information, and is provided by the developer of Stoppiko (“we”, “us”). If you have any questions, email <a href="mailto:apps@wowowow.uk">apps@wowowow.uk</a>.</p>
+
+      <h3>Information we collect</h3>
+      <p>None. We don't collect personal information, usage data, diagnostics or device identifiers. The app has no user accounts, contains no advertising or analytics code, includes no third-party software development kits, and doesn't track you across other apps or websites. Stoppiko makes no network connections of its own, and doesn't send your photos, projects, audio or settings to us or to anyone else.</p>
+
+      <h3>What stays on your device</h3>
+      <ul>
+        <li><strong>Photos and projects.</strong> The frames you capture, your edits and your project settings are stored privately inside the app on your device.</li>
+        <li><strong>Exported videos.</strong> Kept in the app's folder in the Files app (unless you turn this off in Settings), and anywhere else you choose to save or share them.</li>
+        <li><strong>Preferences.</strong> Your settings, camera presets and hands-free options are stored on your device.</li>
+      </ul>
+      <p>This data may be included in your device backups (iCloud Backup or a computer), depending on your own backup settings. Those backups are handled by Apple and your device, not by us.</p>
+
+      <h3>Permissions and how they're used</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Permission</th><th scope="col">When it's requested</th><th scope="col">How it's used</th></tr></thead>
+          <tbody>
+            <tr><td>Camera</td><td>When you open the capture studio</td><td>To show the live preview and take the frames of your animation. Photos are saved only inside the app.</td></tr>
+            <tr><td>Microphone</td><td>When you turn on hands-free capture</td><td>To listen for a clap or a spoken command while hands-free capture is on in the capture studio. Audio is processed on your device and is never recorded, saved or sent anywhere.</td></tr>
+            <tr><td>Speech recognition</td><td>When you turn on voice commands</td><td>To recognise your chosen capture phrase, entirely on your device. See below.</td></tr>
+            <tr><td>Photos (add only)</td><td>When you tap Save to Photos</td><td>To save your exported video to your photo library. Stoppiko can't see or read your existing photos.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>You can change any of these at any time in the Settings app under Stoppiko. The app keeps working without them; only the related feature stops.</p>
+
+      <h3>Voice commands</h3>
+      <p>Voice commands use the on-device speech recognition built into iOS. Recognition happens entirely on your device: Stoppiko never sends audio to Apple's servers or anywhere else, and only checks the recognised words for your capture phrase before discarding them. If your device doesn't have on-device speech recognition for your language, voice commands are shown as unavailable rather than using an online service. iOS may download speech recognition data in the background as part of its own dictation features; this is handled by iOS under <a href="https://www.apple.com/legal/privacy/" rel="noopener">Apple's Privacy Policy</a>, not by Stoppiko.</p>
+
+      <h3>In-app purchases</h3>
+      <p>Stoppiko Pro is bought through Apple's App Store. Apple handles the payment, and we never receive your name, payment details or Apple Account information. The app checks whether Pro is unlocked using Apple's StoreKit on your device, and keeps a note of that on your device.</p>
+
+      <h3>Sharing</h3>
+      <p>Your work is only shared when you choose to, for example by saving to Photos or Files, or by using the share sheet. Where it goes after that is up to you and the app or service you share it with.</p>
+
+      <h3>Deleting your data</h3>
+      <p>Delete a project from the project library to remove its photos from the app. Deleting Stoppiko from your device removes all of its projects, preferences and exported videos stored in the app. Because we hold no data about you, there's nothing for us to delete on our side.</p>
+
+      <h3>Children</h3>
+      <p>Stoppiko doesn't collect personal information from anyone, including children. Hands-free listening stays on the device, so no child's voice is recorded or sent anywhere. Parents can turn off microphone and speech recognition access for Stoppiko in the Settings app.</p>
+
+      <h3>Your rights</h3>
+      <p>Depending on where you live, including the UK and the European Union, you have rights over your personal data, such as the right to access or delete it. As Stoppiko doesn't collect personal data, we don't hold any data about you. If you have a concern, contact us; in the UK you can also contact the Information Commissioner's Office at <a href="https://ico.org.uk" rel="noopener">ico.org.uk</a>.</p>
+
+      <h3>Changes to this policy</h3>
+      <p>If the way Stoppiko handles information changes, we'll update this page and its effective date before the change takes effect in the app.</p>
+
+      <h3>Contact</h3>
+      <p>Questions about privacy: <a href="mailto:apps@wowowow.uk?subject=Stoppiko%20privacy">apps@wowowow.uk</a></p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="card contact">
+        <div>
+          <h2>Support and feedback</h2>
+          <p style="margin:0">Found a bug, got an idea, or need help with a shoot? We'd love to hear from you. Please include your device model and iOS version if something isn't working.</p>
+        </div>
+        <a class="button" href="mailto:apps@wowowow.uk?subject=Stoppiko%20support">✉ apps@wowowow.uk</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Stoppiko</span>
+    <span><a href="#privacy">Privacy Policy</a> · <a href="mailto:apps@wowowow.uk">apps@wowowow.uk</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
